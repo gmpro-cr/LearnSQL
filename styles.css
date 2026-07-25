@@ -25,8 +25,19 @@
   --indigo: #2F4C86;
   --indigo-bg: #E9EDF6;
 
-  --display: 'Bricolage Grotesque', Georgia, serif;
-  --sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --brand: #6D28D9;
+  --brand-bg: #F3EEFC;
+
+  /* Tier colors — cool to warm as stages get harder. */
+  --t1-fg: #059669; --t1-bg: #ECFDF5; --t1-border: #A7F3D0;
+  --t2-fg: #2563EB; --t2-bg: #EFF6FF; --t2-border: #BFDBFE;
+  --t3-fg: #7C3AED; --t3-bg: #F5F3FF; --t3-border: #DDD6FE;
+  --t4-fg: #D97706; --t4-bg: #FFFBEB; --t4-border: #FDE68A;
+  --t5-fg: #DB2777; --t5-bg: #FDF2F8; --t5-border: #FBCFE8;
+  --t6-fg: #DC2626; --t6-bg: #FEF2F2; --t6-border: #FECACA;
+
+  --display: 'Fredoka', Georgia, serif;
+  --sans: 'Nunito Sans', system-ui, -apple-system, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
 
   --radius: 10px;
@@ -55,7 +66,7 @@ body {
 h1, h2, h3, h4 {
   font-family: var(--display);
   color: var(--ink);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
   line-height: 1.15;
   margin: 0;
   font-weight: 700;
@@ -66,7 +77,7 @@ a { color: inherit; }
 code, pre, .mono { font-family: var(--mono); }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--tc-fg, var(--accent));
   outline-offset: 2px;
   border-radius: 3px;
 }
@@ -84,6 +95,15 @@ code, pre, .mono { font-family: var(--mono); }
 .skip-link:focus { left: 0; }
 
 .hidden { display: none !important; }
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 
 /* ---------- Topbar ---------- */
 
@@ -175,9 +195,11 @@ code, pre, .mono { font-family: var(--mono); }
   align-items: center;
   gap: 6px;
   font-size: 12.5px;
-  font-weight: 600;
-  color: var(--accent);
-  background: var(--accent-bg);
+  font-weight: 700;
+  /* Fixed gold, deliberately not tier-themed — XP is a stable currency, not
+     tied to whichever tier you're currently viewing. */
+  color: var(--t4-fg);
+  background: var(--t4-bg);
   border-radius: 9999px;
   padding: 4px 12px;
   font-variant-numeric: tabular-nums;
@@ -225,8 +247,8 @@ code, pre, .mono { font-family: var(--mono); }
 .progress-fill {
   height: 100%;
   width: 0;
-  background: var(--accent);
-  transition: width 500ms var(--ease);
+  background: var(--tc-fg, var(--accent));
+  transition: width 500ms var(--ease), background 200ms var(--ease);
 }
 .progress-note {
   font-size: 12px;
@@ -239,18 +261,20 @@ code, pre, .mono { font-family: var(--mono); }
   font-size: 10.5px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  font-weight: 600;
-  color: var(--ink-faint);
+  font-weight: 700;
+  color: var(--tc-fg, var(--ink-faint));
   margin: 22px 0 8px;
   padding-bottom: 6px;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--tc-border, var(--rule));
 }
 .tier-label:first-child { margin-top: 0; }
 
+/* Skill-path: each stage is a colored node on a line, filled solid + check
+   glyph once done, ringed when it's the one currently open. */
 .stage-link {
   display: flex;
-  align-items: baseline;
-  gap: 9px;
+  align-items: center;
+  gap: 10px;
   width: 100%;
   text-align: left;
   border: 0;
@@ -258,21 +282,34 @@ code, pre, .mono { font-family: var(--mono); }
   font: inherit;
   font-size: 13.5px;
   color: var(--ink-body);
-  padding: 6px 8px;
-  border-radius: 6px;
+  padding: 5px 8px;
+  border-radius: 8px;
   cursor: pointer;
 }
 .stage-link:hover { background: var(--inset); }
-.stage-link[aria-current="true"] { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+.stage-link[aria-current="true"] { background: var(--tc-bg, var(--accent-bg)); color: var(--tc-fg, var(--accent)); font-weight: 700; }
 .stage-link .num {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--tc-border, var(--rule-strong));
+  color: var(--tc-fg, var(--ink-faint));
   font-family: var(--mono);
-  font-size: 11px;
-  color: var(--ink-faint);
+  font-size: 9.5px;
+  font-weight: 600;
   flex: none;
   font-variant-numeric: tabular-nums;
 }
-.stage-link[aria-current="true"] .num { color: var(--accent); }
-.stage-link .tick { margin-left: auto; color: var(--accent); flex: none; }
+.stage-link[aria-current="true"] .num { box-shadow: 0 0 0 3px var(--tc-bg, var(--accent-bg)); }
+.stage-link.done .num {
+  background: var(--tc-fg, var(--accent));
+  border-color: var(--tc-fg, var(--accent));
+  color: #fff;
+  font-size: 11px;
+}
 
 .main {
   padding: 36px 0 80px;
@@ -288,8 +325,8 @@ code, pre, .mono { font-family: var(--mono); }
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.09em;
-  font-weight: 600;
-  color: var(--accent);
+  font-weight: 700;
+  color: var(--tc-fg, var(--accent));
   margin: 0 0 10px;
 }
 
@@ -435,7 +472,7 @@ code, pre, .mono { font-family: var(--mono); }
   padding: 2px 0;
   border-bottom: 2px solid transparent;
 }
-.tab-btn[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.tab-btn[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--tc-fg, var(--accent)); }
 
 .editor-wrap { position: relative; }
 .editor {
@@ -473,12 +510,23 @@ code, pre, .mono { font-family: var(--mono); }
   border: 1px solid transparent;
   white-space: nowrap;
 }
-.btn-primary { background: var(--ink); color: #fff; }
-.btn-primary:hover { background: #000; }
-.btn-primary:disabled { background: var(--ink-faint); cursor: not-allowed; }
+.btn-primary { background: var(--tc-fg, var(--ink)); color: #fff; }
+.btn-primary:hover { filter: brightness(0.88); }
+.btn-primary:disabled { background: var(--ink-faint); filter: none; cursor: not-allowed; }
 .btn-ghost { background: var(--surface); border-color: var(--rule); color: var(--ink-body); }
 .btn-ghost:hover { border-color: var(--rule-strong); color: var(--ink); }
 .btn-ghost:disabled { color: var(--ink-faint); cursor: not-allowed; }
+
+.btn.pill {
+  border-radius: 9999px;
+  padding: 13px 26px;
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 600;
+}
+.btn-primary.pill { background: var(--brand); }
+.btn-ghost.pill { border-color: transparent; background: var(--brand-bg); color: var(--brand); }
+.btn-ghost.pill:hover { filter: brightness(0.96); }
 
 .kbd-hint {
   margin-left: auto;
@@ -495,7 +543,7 @@ code, pre, .mono { font-family: var(--mono); }
   background: var(--surface);
 }
 
-/* ---------- Results: the green-bar signature ---------- */
+/* ---------- Results ---------- */
 
 .results {
   min-height: 190px;
@@ -511,15 +559,6 @@ code, pre, .mono { font-family: var(--mono); }
   text-align: center;
 }
 
-/* Sprocket margins: the perforated edge of continuous-feed paper. Decorative only. */
-.bar-paper {
-  position: relative;
-  padding: 0 14px;
-  background:
-    repeating-linear-gradient(to bottom, var(--bar-rule) 0 1px, transparent 1px 4px) left / 1px 100% no-repeat,
-    repeating-linear-gradient(to bottom, var(--bar-rule) 0 1px, transparent 1px 4px) right / 1px 100% no-repeat;
-}
-
 table.result {
   border-collapse: collapse;
   width: 100%;
@@ -533,24 +572,24 @@ table.result th {
   top: 0;
   z-index: 1;
   background: var(--surface);
-  border-bottom: 1.5px solid var(--ink);
+  border-bottom: 2px solid var(--tc-fg, var(--ink));
   color: var(--ink);
   text-align: left;
-  font-weight: 500;
-  padding: 8px 12px;
+  font-weight: 600;
+  padding: 8px 14px;
   white-space: nowrap;
 }
 
 table.result td {
-  padding: 6px 12px;
+  padding: 6px 14px;
   border-bottom: 1px solid transparent;
   color: var(--ink-body);
   white-space: nowrap;
 }
 
-/* The band. Alternating pairs of rows, as on real 11x14 7/8 report paper. */
+/* Alternating row bands tinted to whichever tier this stage belongs to. */
 table.result tbody tr:nth-child(4n+1),
-table.result tbody tr:nth-child(4n+2) { background: var(--bar); }
+table.result tbody tr:nth-child(4n+2) { background: var(--tc-bg, var(--bar)); }
 
 table.result td.num { text-align: right; }
 table.result td.null { color: var(--ink-faint); font-style: italic; }
@@ -627,42 +666,100 @@ table.result td.null { color: var(--ink-faint); font-style: italic; }
 
 /* ---------- Home ---------- */
 
-.hero { max-width: 780px; padding: 24px 0 8px; }
-.hero h1 {
-  font-size: clamp(38px, 6vw, 62px);
-  letter-spacing: -0.045em;
+/* Per-tier color context. Any descendant can read --tc-fg/--tc-bg once one of
+   these lands on it or an ancestor — reused by tier cards, the stat chips, and
+   (phase 2) the sidebar stage list. */
+.t1 { --tc-fg: var(--t1-fg); --tc-bg: var(--t1-bg); --tc-border: var(--t1-border); }
+.t2 { --tc-fg: var(--t2-fg); --tc-bg: var(--t2-bg); --tc-border: var(--t2-border); }
+.t3 { --tc-fg: var(--t3-fg); --tc-bg: var(--t3-bg); --tc-border: var(--t3-border); }
+.t4 { --tc-fg: var(--t4-fg); --tc-bg: var(--t4-bg); --tc-border: var(--t4-border); }
+.t5 { --tc-fg: var(--t5-fg); --tc-bg: var(--t5-bg); --tc-border: var(--t5-border); }
+.t6 { --tc-fg: var(--t6-fg); --tc-bg: var(--t6-bg); --tc-border: var(--t6-border); }
+
+.hero { position: relative; max-width: 780px; padding: 40px 0 16px; isolation: isolate; }
+.hero::before, .hero::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  z-index: -1;
+  pointer-events: none;
+}
+.hero::before {
+  top: -80px; right: -160px;
+  width: 440px; height: 440px;
+  background: radial-gradient(circle, var(--brand-bg) 0%, transparent 70%);
+}
+.hero::after {
+  top: 160px; right: -60px;
+  width: 240px; height: 240px;
+  background: radial-gradient(circle, var(--t1-bg) 0%, transparent 70%);
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--sans);
+  font-size: 12.5px;
   font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--brand);
+  background: var(--brand-bg);
+  border-radius: 9999px;
+  padding: 6px 14px 6px 12px;
+  margin: 0 0 20px;
+}
+.hero-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--brand); flex: none; }
+
+.hero h1 {
+  font-size: clamp(36px, 5.6vw, 56px);
+  letter-spacing: -0.015em;
+  font-weight: 700;
+  line-height: 1.08;
   margin-bottom: 18px;
 }
-.hero p { font-size: 18px; color: var(--ink-muted); max-width: 620px; }
-.hero-actions { display: flex; gap: 12px; margin-top: 26px; flex-wrap: wrap; }
+.hero p { font-size: 17.5px; color: var(--ink-muted); max-width: 600px; }
+.hero-actions { display: flex; gap: 14px; margin-top: 28px; flex-wrap: wrap; }
 
 .facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 1px;
-  background: var(--rule);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  overflow: hidden;
-  margin: 44px 0;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 40px 0;
 }
-.fact { background: var(--surface); padding: 16px 18px; }
+.fact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+.fact-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  flex: none;
+  background: var(--tc-bg, var(--inset));
+  color: var(--tc-fg, var(--ink-faint));
+}
 .fact dt {
   font-size: 10.5px;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
-  font-weight: 600;
+  letter-spacing: 0.06em;
+  font-weight: 700;
   color: var(--ink-faint);
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 .fact dd {
   margin: 0;
   font-family: var(--display);
-  font-size: 21px;
+  font-size: 19px;
   font-weight: 700;
   color: var(--ink);
-  letter-spacing: -0.02em;
 }
 
 .tier-grid {
@@ -673,19 +770,30 @@ table.result td.null { color: var(--ink-faint); font-style: italic; }
 }
 .tier-card {
   border: 1px solid var(--rule);
-  border-radius: var(--radius);
+  border-top: 4px solid var(--tc-fg, var(--rule-strong));
+  border-radius: 16px;
   background: var(--surface);
-  padding: 18px 20px;
+  padding: 20px 20px 18px;
   box-shadow: var(--shadow);
+  transition: transform 180ms var(--ease), box-shadow 180ms var(--ease);
 }
-.tier-card h3 { font-size: 16px; margin-bottom: 8px; }
-.tier-card p { margin: 0; font-size: 13.5px; color: var(--ink-muted); }
-.tier-card .tier-num {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--accent);
-  letter-spacing: 0.05em;
+.tier-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(20, 24, 28, 0.09); }
+.tier-card .tier-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--tc-bg, var(--inset));
+  color: var(--tc-fg, var(--ink-faint));
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 11.5px;
+  margin-bottom: 10px;
 }
+.tier-card h3 { font-size: 17px; margin-bottom: 8px; font-weight: 600; }
+.tier-card p { margin: 0; font-size: 13.5px; color: var(--ink-muted); line-height: 1.55; }
 
 /* ---------- Stage nav ---------- */
 
@@ -788,7 +896,7 @@ table.result td.null { color: var(--ink-faint); font-style: italic; }
   .tier-label { display: none; }
   .stage-link {
     flex: none;
-    border: 1px solid var(--rule);
+    border: 1px solid var(--tc-border, var(--rule));
     border-radius: 9999px;
     padding: 5px 12px;
     white-space: nowrap;

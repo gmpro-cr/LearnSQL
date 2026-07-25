@@ -21,7 +21,27 @@ const LEVELS = [
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 
+const ICONS = {
+  stages: '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 2.5L2.5 6L9 9.5L15.5 6L9 2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M2.5 9.5L9 13L15.5 9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12.5L9 16L15.5 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  exercises: '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="13" height="13" rx="3" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 9L7.7 11.2L12.5 6.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  engine: '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><ellipse cx="9" cy="4.5" rx="6" ry="2.2" stroke="currentColor" stroke-width="1.4"/><path d="M3 4.5V13.5C3 14.7 5.7 15.7 9 15.7C12.3 15.7 15 14.7 15 13.5V4.5" stroke="currentColor" stroke-width="1.4"/><path d="M3 9C3 10.2 5.7 11.2 9 11.2C12.3 11.2 15 10.2 15 9" stroke="currentColor" stroke-width="1.4"/></svg>',
+  noAccount: '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="3.5" y="8" width="11" height="7.5" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M6 8V5.5C6 3.6 7.6 2.3 9.5 2.5C11 2.65 12.2 3.8 12.4 5.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+};
+
 const el = (id) => document.getElementById(id);
+
+// Dynamic tier theming: the whole in-course workspace (buttons, focus rings,
+// sidebar marker, progress bar) re-themes to match whichever tier is open,
+// via a single t1..t6 class on #shell that CSS custom properties cascade from.
+const TIER_ORDER = [...new Set(STAGES.map((s) => s.tier))];
+const TIER_CLASSES = ['t1', 't2', 't3', 't4', 't5', 't6'];
+const tierClass = (tier) => TIER_CLASSES[TIER_ORDER.indexOf(tier) % TIER_CLASSES.length];
+
+function applyTierTheme(tier) {
+  const shell = el('shell');
+  shell.classList.remove(...TIER_CLASSES);
+  if (tier) shell.classList.add(tierClass(tier));
+}
 
 /* ---------- progress ---------- */
 
@@ -158,7 +178,7 @@ function renderSidebar(currentStageId) {
   STAGES.forEach((stage, i) => {
     if (stage.tier !== lastTier) {
       const label = document.createElement('p');
-      label.className = 'tier-label';
+      label.className = `tier-label ${tierClass(stage.tier)}`;
       label.textContent = stage.tier;
       nav.appendChild(label);
       lastTier = stage.tier;
@@ -166,12 +186,12 @@ function renderSidebar(currentStageId) {
 
     const complete = stage.exercises.every((ex) => progress.done[ex.id]);
     const btn = document.createElement('button');
-    btn.className = 'stage-link';
+    btn.className = `stage-link ${tierClass(stage.tier)}${complete ? ' done' : ''}`;
     btn.setAttribute('aria-current', String(stage.id === currentStageId));
     btn.innerHTML = `
-      <span class="num">${String(i + 1).padStart(2, '0')}</span>
+      <span class="num">${complete ? '<span aria-hidden="true">✓</span>' : String(i + 1).padStart(2, '0')}</span>
       <span>${escapeHtml(stage.title)}</span>
-      ${complete ? '<span class="tick" aria-label="Complete">✓</span>' : ''}
+      ${complete ? '<span class="sr-only">Complete</span>' : ''}
     `;
     btn.addEventListener('click', () => navigate(`#/stage/${stage.id}`));
     nav.appendChild(btn);
@@ -220,12 +240,10 @@ function renderResult(container, result) {
   }).join('');
 
   container.innerHTML = `
-    <div class="bar-paper">
-      <table class="result">
-        <thead><tr>${head}</tr></thead>
-        <tbody>${body}</tbody>
-      </table>
-    </div>
+    <table class="result">
+      <thead><tr>${head}</tr></thead>
+      <tbody>${body}</tbody>
+    </table>
   `;
 }
 
@@ -399,34 +417,35 @@ function buildExercise(stage, exercise, index) {
 /* ---------- pages ---------- */
 
 function renderHome() {
+  applyTierTheme(null);
   const main = el('main');
   const total = totalExercises();
-  const tiers = [...new Set(STAGES.map((s) => s.tier))];
+  const tiers = TIER_ORDER;
 
   main.innerHTML = `
     <div class="hero">
-      <p class="kicker">Interactive course</p>
+      <p class="hero-badge"><span class="dot"></span>Interactive course</p>
       <h1>Learn SQL by querying a real database.</h1>
       <p>A full PostgreSQL 18 runs inside this browser tab. Every idea in the course is something you type, run, and see rows come back from — from your first <code>SELECT</code> to window frames, query plans and row-level security.</p>
       <div class="hero-actions">
-        <button class="btn btn-primary" id="start-btn">${doneCount() ? 'Continue' : 'Start with stage 01'}</button>
-        <button class="btn btn-ghost" id="warm-btn">Start the database now</button>
+        <button class="btn btn-primary pill" id="start-btn">${doneCount() ? 'Continue' : 'Start with stage 01'}</button>
+        <button class="btn btn-ghost pill" id="warm-btn">Start the database now</button>
       </div>
     </div>
 
     <dl class="facts">
-      <div class="fact"><dt>Stages</dt><dd>${STAGES.length}</dd></div>
-      <div class="fact"><dt>Exercises</dt><dd>${total}</dd></div>
-      <div class="fact"><dt>Engine</dt><dd>Postgres 18</dd></div>
-      <div class="fact"><dt>Account needed</dt><dd>None</dd></div>
+      <div class="fact t1"><div class="fact-icon">${ICONS.stages}</div><div><dt>Stages</dt><dd>${STAGES.length}</dd></div></div>
+      <div class="fact t2"><div class="fact-icon">${ICONS.exercises}</div><div><dt>Exercises</dt><dd>${total}</dd></div></div>
+      <div class="fact t3"><div class="fact-icon">${ICONS.engine}</div><div><dt>Engine</dt><dd>Postgres 18</dd></div></div>
+      <div class="fact t4"><div class="fact-icon">${ICONS.noAccount}</div><div><dt>Account needed</dt><dd>None</dd></div></div>
     </dl>
 
     <div class="prose"><h2>What you will cover</h2></div>
     <div class="tier-grid">
       ${tiers.map((tier, i) => {
         const stages = STAGES.filter((s) => s.tier === tier);
-        return `<div class="tier-card">
-          <p class="tier-num">Tier ${ROMAN[i] || i + 1}</p>
+        return `<div class="tier-card t${(i % 6) + 1}">
+          <span class="tier-badge">${ROMAN[i] || i + 1}</span>
           <h3>${escapeHtml(tier)}</h3>
           <p>${stages.map((s) => escapeHtml(s.title)).join(' · ')}</p>
         </div>`;
@@ -451,6 +470,7 @@ function renderHome() {
 }
 
 function renderStage(stage) {
+  applyTierTheme(stage.tier);
   const main = el('main');
   const index = STAGES.indexOf(stage);
   const prev = STAGES[index - 1];
