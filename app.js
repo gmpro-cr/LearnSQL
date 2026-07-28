@@ -293,7 +293,7 @@ function buildExercise(stage, exercise, index) {
         </div>
         <div class="exercise-actions">
           <button class="btn btn-primary" data-run>Run</button>
-          <button class="btn btn-ghost" data-reset title="Restore this stage's data">Reset data</button>
+          <button class="btn btn-ghost" data-reset title="Restore this stage’s data">Reset data</button>
           <button class="btn btn-ghost" data-solution>Show answer</button>
           <span class="kbd-hint"><kbd>${navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'}</kbd>+<kbd>↵</kbd></span>
         </div>

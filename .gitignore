@@ -1,3 +1,8 @@
 .vercel
 node_modules
 .DS_Store
+
+# skills.sh tooling — author-side design/audit aids, not site runtime deps
+.agents
+.claude/skills/web-design-guidelines
+skills-lock.json
