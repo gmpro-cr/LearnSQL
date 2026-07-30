@@ -684,7 +684,7 @@ table.result td.null { color: var(--ink-faint); font-style: italic; }
 .t5 { --tc-fg: var(--t5-fg); --tc-bg: var(--t5-bg); --tc-border: var(--t5-border); }
 .t6 { --tc-fg: var(--t6-fg); --tc-bg: var(--t6-bg); --tc-border: var(--t6-border); }
 
-.hero { position: relative; max-width: 780px; padding: 40px 0 16px; isolation: isolate; }
+.hero { position: relative; max-width: 780px; padding: 40px 0 16px; isolation: isolate; overflow: hidden; }
 .hero::before, .hero::after {
   content: '';
   position: absolute;
@@ -925,6 +925,7 @@ table.result td.null { color: var(--ink-faint); font-style: italic; }
 @media (max-width: 560px) {
   .engine-chip span:last-child { display: none; }
   .engine-chip { padding: 6px; }
+  .facts { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
