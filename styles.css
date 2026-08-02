@@ -36,8 +36,8 @@
   --t5-fg: #DB2777; --t5-bg: #FDF2F8; --t5-border: #FBCFE8;
   --t6-fg: #DC2626; --t6-bg: #FEF2F2; --t6-border: #FECACA;
 
-  --display: 'Fredoka', Georgia, serif;
-  --sans: 'Nunito Sans', system-ui, -apple-system, sans-serif;
+  --display: 'Book Antiqua', Palatino, 'Palatino Linotype', Georgia, serif;
+  --sans: 'Book Antiqua', Palatino, 'Palatino Linotype', Georgia, serif;
   --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
 
   --radius: 10px;
