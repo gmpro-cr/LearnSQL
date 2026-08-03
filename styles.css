@@ -124,14 +124,7 @@ code, pre, .mono { font-family: var(--mono); }
   padding: 0 24px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
-}
-
-.topbar-left, .topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
 }
 
 .wordmark {
@@ -153,81 +146,38 @@ code, pre, .mono { font-family: var(--mono); }
   background: var(--surface);
   color: var(--ink-muted);
   cursor: pointer;
+  flex: none;
 }
 .panel-toggle:hover { color: var(--ink); border-color: var(--rule-strong); }
 
-.engine-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 12px;
-  color: var(--ink-muted);
-  border: 1px solid var(--rule);
-  background: var(--surface);
-  border-radius: 9999px;
-  padding: 4px 11px 4px 9px;
-  white-space: nowrap;
-}
-
-.engine-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--ink-faint);
-  flex: none;
-}
-.engine-dot.booting { background: var(--indigo); animation: pulse 1.1s infinite; }
-.engine-dot.ready { background: var(--accent); }
-.engine-dot.failed { background: var(--rust); }
-
-@keyframes pulse { 50% { opacity: 0.3; } }
-
-.level-tag {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-weight: 600;
-  color: var(--ink-muted);
-}
-
-.xp-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12.5px;
-  font-weight: 700;
-  /* Fixed gold, deliberately not tier-themed — XP is a stable currency, not
-     tied to whichever tier you're currently viewing. */
-  color: var(--t4-fg);
-  background: var(--t4-bg);
-  border-radius: 9999px;
-  padding: 4px 12px;
-  font-variant-numeric: tabular-nums;
-}
-.xp-pill.bump { animation: bump 420ms var(--ease); }
-@keyframes bump { 40% { transform: scale(1.14); } }
-
 /* ---------- Shell ---------- */
 
-.shell {
-  max-width: var(--container);
-  margin: 0 auto;
-  padding: 0 24px;
-  display: grid;
-  grid-template-columns: 264px minmax(0, 1fr);
-  gap: 40px;
-  align-items: start;
-}
-.shell.panel-hidden { grid-template-columns: minmax(0, 1fr); }
-.shell.panel-hidden .sidebar { display: none; }
+/* .shell itself carries no horizontal padding at desktop widths — .sidebar
+   is fixed and ignores it, .main manages its own padding. The mobile media
+   query below adds it back, since the sidebar becomes an in-flow block
+   there and needs it. */
 
+/* Pinned to the extreme left of the viewport, not just the left edge of a
+   centered content column. The toggle button lives inside .sidebar itself
+   (not .sidebar-body), so collapsing never hides the only way to expand it
+   again — it shrinks to a slim rail instead of disappearing. */
 .sidebar {
-  position: sticky;
-  top: calc(var(--topbar-h) + 24px);
-  max-height: calc(100vh - var(--topbar-h) - 48px);
+  position: fixed;
+  left: 0;
+  top: var(--topbar-h);
+  width: 264px;
+  height: calc(100vh - var(--topbar-h));
   overflow-y: auto;
-  padding: 28px 0 40px;
+  padding: 20px 24px 40px;
+  border-right: 1px solid var(--rule);
+  background: var(--paper);
+  z-index: 30;
+  transition: width 180ms var(--ease);
 }
+body.panel-hidden .sidebar { width: 52px; padding: 20px 11px; }
+body.panel-hidden .sidebar-body { display: none; }
+
+.sidebar .panel-toggle { margin-bottom: 18px; }
 
 .sidebar-heading {
   font-size: 11px;
@@ -313,9 +263,13 @@ code, pre, .mono { font-family: var(--mono); }
 }
 
 .main {
-  padding: 36px 0 80px;
+  margin-left: 264px;
+  max-width: calc(var(--container) - 264px);
+  padding: 36px 24px 80px;
   min-width: 0;
+  transition: margin-left 180ms var(--ease);
 }
+body.panel-hidden .main { margin-left: 52px; }
 .main:focus { outline: none; }
 
 /* ---------- Prose ---------- */
@@ -415,20 +369,6 @@ code, pre, .mono { font-family: var(--mono); }
   gap: 10px;
 }
 .exercise-head p { margin: 0; font-size: 14.5px; color: var(--ink-muted); }
-
-.xp-tag {
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  border: 1px solid var(--rule);
-  border-radius: 9999px;
-  padding: 2px 8px;
-  margin-left: auto;
-  flex: none;
-}
-.exercise.done .xp-tag { color: var(--accent); border-color: var(--bar-rule); background: var(--accent-bg); }
 
 .exercise-body {
   display: grid;
@@ -868,8 +808,9 @@ table.result td.null { color: var(--ink-faint); font-style: italic; }
   padding: 24px;
 }
 .footer-inner {
-  max-width: var(--container);
-  margin: 0 auto;
+  max-width: calc(var(--container) - 264px);
+  margin-left: 264px;
+  transition: margin-left 180ms var(--ease);
   display: flex;
   justify-content: space-between;
   gap: 16px;
@@ -877,24 +818,28 @@ table.result td.null { color: var(--ink-faint); font-style: italic; }
   font-size: 13px;
   color: var(--ink-muted);
 }
+body.panel-hidden .footer-inner { margin-left: 52px; max-width: calc(var(--container) - 52px); }
 .footer p { margin: 0; }
 .footer-meta { color: var(--ink-faint); }
 
 /* ---------- Responsive ---------- */
 
 @media (max-width: 900px) {
-  .shell {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    padding: 0 18px;
-  }
+  .shell { padding: 0 18px; }
   .sidebar {
     position: static;
+    width: auto;
+    height: auto;
     max-height: none;
     overflow: visible;
     padding: 20px 0 12px;
+    border-right: 0;
     border-bottom: 1px solid var(--rule);
   }
+  body.panel-hidden .sidebar { width: auto; padding: 20px 0 12px; }
+  .sidebar .panel-toggle { display: none; }
+  .sidebar-body { display: block; }
+  body.panel-hidden .sidebar-body { display: block; }
   .stage-list {
     display: flex;
     gap: 8px;
@@ -910,11 +855,11 @@ table.result td.null { color: var(--ink-faint); font-style: italic; }
     padding: 5px 12px;
     white-space: nowrap;
   }
-  .panel-toggle { display: none; }
+  .main, body.panel-hidden .main { margin-left: 0; max-width: none; }
+  .footer-inner, body.panel-hidden .footer-inner { margin-left: 0; max-width: var(--container); }
   .exercise-body { grid-template-columns: minmax(0, 1fr); }
   .exercise-pane + .exercise-pane { border-left: 0; border-top: 1px solid var(--rule); }
   .results { max-height: 320px; }
-  .level-tag { display: none; }
 
   .kbd-hint { display: none; }
   .exercise-actions { flex-wrap: wrap; }
@@ -923,8 +868,6 @@ table.result td.null { color: var(--ink-faint); font-style: italic; }
 }
 
 @media (max-width: 560px) {
-  .engine-chip span:last-child { display: none; }
-  .engine-chip { padding: 6px; }
   .facts { grid-template-columns: 1fr; }
 }
 

@@ -1,23 +1,11 @@
 // app.js — router, rendering, editor and progress for SQLQuest.
 
-import { boot, onStatusChange, useSeed, reseed, run, introspect } from './db.js';
+import { boot, useSeed, reseed, run, introspect } from './db.js';
 import { verify } from './verify.js';
 
 const STAGES = window.SQLQUEST_STAGES || [];
 const STORE_KEY = 'sqlquest.progress.v1';
 const DRAFTS_KEY = 'sqlquest.drafts.v1';
-
-// Thresholds are spread across the course's full 3,955 XP so the last rank lands near the
-// end rather than a little past halfway.
-const LEVELS = [
-  [0, 'Reader'],
-  [200, 'Querier'],
-  [550, 'Joiner'],
-  [1000, 'Analyst'],
-  [1600, 'Modeller'],
-  [2400, 'Engineer'],
-  [3300, 'Architect'],
-];
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 
@@ -91,16 +79,9 @@ function saveDraft(exerciseId, text) {
 const totalExercises = () => STAGES.reduce((n, s) => n + s.exercises.length, 0);
 const doneCount = () => Object.keys(progress.done).length;
 
-function levelName(xp) {
-  let name = LEVELS[0][1];
-  for (const [threshold, label] of LEVELS) if (xp >= threshold) name = label;
-  return name;
-}
-
-function markDone(exerciseId, xp) {
+function markDone(exerciseId) {
   if (progress.done[exerciseId]) return false;
   progress.done[exerciseId] = true;
-  progress.xp += xp;
   saveProgress();
   return true;
 }
@@ -152,22 +133,6 @@ function toast(message) {
   setTimeout(() => node.remove(), 2600);
 }
 
-/* ---------- engine status ---------- */
-
-onStatusChange((status, detail) => {
-  const dot = el('engine-dot');
-  const label = el('engine-label');
-  if (!dot || !label) return;
-
-  dot.className = `engine-dot ${status === 'idle' ? '' : status}`;
-  label.textContent = {
-    idle: 'Postgres not started',
-    booting: 'Starting Postgres…',
-    ready: detail ? `${detail} ready` : 'Postgres ready',
-    failed: 'Engine failed to load',
-  }[status];
-});
-
 /* ---------- sidebar ---------- */
 
 function renderSidebar(currentStageId) {
@@ -203,8 +168,6 @@ function renderSidebar(currentStageId) {
   el('progress-fill').style.width = `${pct}%`;
   el('progress-track').setAttribute('aria-valuenow', String(pct));
   el('progress-note').textContent = `${done} of ${total} exercises`;
-  el('xp-count').textContent = String(progress.xp);
-  el('level-tag').textContent = levelName(progress.xp);
 }
 
 /* ---------- results rendering ---------- */
@@ -282,7 +245,7 @@ function buildExercise(stage, exercise, index) {
   node.className = `exercise${progress.done[exercise.id] ? ' done' : ''}`;
   node.innerHTML = `
     <div class="exercise-head">
-      <h3>Exercise ${index + 1} — ${escapeHtml(exercise.title)}<span class="xp-tag">${exercise.xp} XP</span></h3>
+      <h3>Exercise ${index + 1} — ${escapeHtml(exercise.title)}</h3>
       <p>${exercise.prompt}</p>
     </div>
     <div class="exercise-body">
@@ -350,12 +313,7 @@ function buildExercise(stage, exercise, index) {
       if (outcome.pass) {
         feedback.innerHTML = `<div class="feedback pass"><span class="icon">✓</span><div><strong>Correct.</strong>${exercise.explain ? ` ${exercise.explain}` : ''}</div></div>`;
         node.classList.add('done');
-        if (markDone(exercise.id, exercise.xp)) {
-          const pill = document.querySelector('.xp-pill');
-          pill.classList.remove('bump');
-          void pill.offsetWidth;
-          pill.classList.add('bump');
-          toast(`+${exercise.xp} XP`);
+        if (markDone(exercise.id)) {
           renderSidebar(stage.id);
         }
       } else if (outcome.error) {
@@ -533,9 +491,10 @@ el('home-link').addEventListener('click', (e) => {
 });
 
 el('panel-toggle').addEventListener('click', () => {
-  const shell = el('shell');
-  const hidden = shell.classList.toggle('panel-hidden');
+  const hidden = document.body.classList.toggle('panel-hidden');
   el('panel-toggle').setAttribute('aria-expanded', String(!hidden));
+  el('panel-toggle').title = hidden ? 'Show side panel' : 'Hide side panel';
+  el('panel-toggle').setAttribute('aria-label', hidden ? 'Show side panel' : 'Hide side panel');
 });
 
 document.addEventListener('keydown', (e) => {
