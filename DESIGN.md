@@ -33,19 +33,18 @@ unchanged — the ask was to rethink the whole site, not repeat one card pattern
 - Rules `#E4E4DF` (1px everywhere), `#C8C8C0` (rule-strong)
 - **Fixed, never tier-themed** — these mean something specific and re-theming them
   would destroy the signal: pass `#2E6B4F`/`#E7F0E9`, fail `#A63D2A`/`#F8EAE6`,
-  info `#2F4C86`/`#E9EDF6`, engine-ready green, **XP gold** `#D97706`/`#FFFBEB`
-  (XP is a stable currency, not relative to whichever tier you're viewing)
+  info `#2F4C86`/`#E9EDF6`
 - Syntax: keywords indigo, strings accent-green, numbers rust, functions ink,
   comments faint, operators muted
 
 ## Typography
 
-- Display: **Fredoka** 500–700, tracking -0.01em to -0.02em. Rounded, confident,
-  game-like without being childish.
-- UI/body: **Nunito Sans** 400/600/700/800, 15.5px body, line-height 1.65. Warm,
-  rounded terminals, still very readable at small sizes.
-- Code: **IBM Plex Mono** 13.5px — kept deliberately unrounded. A friendly font
-  for SQL syntax would hurt readability; code needs to look like code.
+- Display/UI/body: **Book Antiqua**, falling back to Palatino/Georgia/serif
+  (2026-08-02, replaces Fredoka + Nunito Sans). Not a webfont — Book Antiqua
+  is Microsoft/Monotype, so this is a font-stack, not a `<link>`; renders as
+  the real thing on systems that have it, a close serif substitute elsewhere.
+- Code: **IBM Plex Mono** 13.5px — kept deliberately unrounded/non-serif. A
+  book font for SQL syntax would hurt readability; code needs to look like code.
 
 ## Components
 
@@ -67,15 +66,26 @@ unchanged — the ask was to rethink the whole site, not repeat one card pattern
 - SQL editor: inset panel, mono, line numbers, `Ctrl/Cmd+Enter` to run
 - Schema panel: table name, row count, columns with type badges and PK/FK markers
 - Error block: rust inset, raw Postgres message in mono, unedited
-- Engine chip: dot + label ("Starting Postgres" → "PostgreSQL 18 ready")
 - Home stat chips: icon in a tier-tinted rounded square + number + label
+
+No points system (removed 2026-08-03): no XP pill, no per-exercise XP badges,
+no XP-derived level label, no engine-status chip in the topbar. Progress is
+tracked only as done/not-done (sidebar checkmarks, the top progress bar) —
+no score layered on top.
 
 ## Layout
 
-- Container 1360px; shell 264px sidebar + minmax(0,1fr) main
+- Sidebar is `position: fixed` at the extreme left of the viewport (264px,
+  52px collapsed) — not a grid column inside a centered shell. `.main` and
+  the footer offset by the sidebar's width instead.
+- The show/hide toggle lives on the sidebar itself, not the topbar. Sidebar
+  splits into an always-visible slim shell (holds the toggle) + a
+  `.sidebar-body` that collapses — so hiding never removes the only way to
+  show it again.
 - Prose column 720px; exercise area full width, editor | results split
-- Sticky blurred topbar, sticky self-scrolling sidebar
-- Mobile <900px: single column, stages become a horizontal chip rail, panes stack
+- Sticky blurred topbar (now just the wordmark, nothing else)
+- Mobile <900px: sidebar becomes a horizontal chip rail again (fixed
+  positioning and the toggle both switch off), panes stack
 - Home hero: soft two-tone radial gradient (brand + tier-1) behind the heading,
   filling what used to be dead whitespace on wide viewports
 
@@ -83,8 +93,8 @@ unchanged — the ask was to rethink the whole site, not repeat one card pattern
 
 - Reveal: 12px rise + fade, 600ms cubic-bezier(0.16,1,0.3,1), 80ms stagger
 - Result rows band in on success (60ms stagger, capped)
-- Celebration: XP pill bump (fixed gold, unaffected by tier theme). No confetti.
 - Tier-card hover lift, `:focus-visible` ring tinted to current tier
+- Sidebar collapse/expand and content offset: 180ms width/margin transition
 - All motion disabled under `prefers-reduced-motion`
 
 ## Engine
