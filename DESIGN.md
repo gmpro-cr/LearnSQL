@@ -1,41 +1,38 @@
 # SQLQuest — DESIGN.md
 
-## Direction: "Skill Path" (supersedes "Green Bar", 2026-07-24)
+## Direction: "Monochrome" (supersedes "Skill Path", 2026-08-04)
 
-The course has six tiers, cool to warm, easy to hard: Foundations, Aggregation and
-joins, Composition, Writing data, Analytics, Expert. Color makes that structure
-*felt*, not just labeled — the whole in-course workspace re-themes to match
-whichever tier you're currently in. Sidebar node, primary buttons, active tab,
-focus ring, progress bar and stage kicker all read a single `--tc-fg`/`--tc-bg`
-pair that shifts as you move through the course, from calm emerald at stage 01 to
-intense crimson by Expert. It's the same mechanic a skill-tree game uses to make
-progression visible without a word of copy.
+Black, white and gray site-wide. The only color left is functional feedback —
+pass shows green, fail shows red — because that carries real meaning a user
+needs to act on. Everything else that used to carry tier color (buttons, focus
+rings, the active sidebar node, progress bar, kicker labels, result-table row
+banding, tier cards) is ink/gray now.
 
-Rejected: "Green Bar" (the original direction — continuous-feed report-paper
-banding, one fixed muted-green accent everywhere). It read as flat and empty at
-scale: 34 stages that all looked identical regardless of where you were in the
-course. Also rejected: carrying the phase-1 home-page tier treatment through
-unchanged — the ask was to rethink the whole site, not repeat one card pattern.
+Rejected: "Skill Path" (2026-07-24–2026-08-03) — a six-tier color system
+(emerald→crimson) where the whole workspace re-themed to match whichever tier
+was open. User feedback: it read as "vibe-coded, no professional look." Also
+rejected before that: "Green Bar" (continuous-feed report-paper banding, one
+fixed muted-green accent everywhere) — read as flat and empty at scale.
+
+Implementation note for future work: the tier-color mechanism was genuinely
+clean — a single `t1`..`t6` class on `#shell`, read everywhere as
+`var(--tc-fg, <neutral fallback>)` — so removing it was mostly deleting the
+class-application code and the `--t1`..`--t6` tokens; most CSS call sites
+already had a sane gray fallback and needed no change. The exceptions were
+~8 spots whose fallback was `var(--accent)` (green) or a green tint, which
+would have kept leaking color even with no tier applied — those got an
+explicit ink/gray value instead of relying on a fallback chain.
 
 ## Color
 
 - Paper `#FCFCFA`, surface `#FFFFFF`, inset `#F2F2EE`
-- **Tier palette** (fg / bg / border), used via `--tc-*` wherever a tier context
-  exists, always with a neutral fallback for tier-less contexts (home page):
-  - Foundations — emerald `#059669` / `#ECFDF5` / `#A7F3D0`
-  - Aggregation and joins — blue `#2563EB` / `#EFF6FF` / `#BFDBFE`
-  - Composition — violet `#7C3AED` / `#F5F3FF` / `#DDD6FE`
-  - Writing data — amber `#D97706` / `#FFFBEB` / `#FDE68A`
-  - Analytics — pink `#DB2777` / `#FDF2F8` / `#FBCFE8`
-  - Expert — crimson `#DC2626` / `#FEF2F2` / `#FECACA`
-- **Brand** `#6D28D9` on `#F3EEFC` — home page only (no tier context to theme by)
 - Ink `#14181C` (headings/actions), `#333B43` (body), `#6B7681` (muted), `#939CA6` (faint)
 - Rules `#E4E4DF` (1px everywhere), `#C8C8C0` (rule-strong)
-- **Fixed, never tier-themed** — these mean something specific and re-theming them
-  would destroy the signal: pass `#2E6B4F`/`#E7F0E9`, fail `#A63D2A`/`#F8EAE6`,
-  info `#2F4C86`/`#E9EDF6`
-- Syntax: keywords indigo, strings accent-green, numbers rust, functions ink,
-  comments faint, operators muted
+- **The only color on the site** — functional, never decorative: pass
+  `#2E6B4F`/`#E7F0E9`, fail `#A63D2A`/`#F8EAE6`
+- Syntax highlighting and schema PK/FK badges keep their own colors (keywords
+  indigo, strings/PK accent-green, numbers rust, FK indigo) — that's
+  informational, not site chrome, so it survived the monochrome pass
 
 ## Typography
 
@@ -48,21 +45,17 @@ unchanged — the ask was to rethink the whole site, not repeat one card pattern
 
 ## Components
 
-- Cards: white, 1px `#E4E4DF`, radius 10–16px, tier-card gets a 4px tier-colored
+- Cards: white, 1px `#E4E4DF`, radius 10–16px, tier-card gets a 4px gray
   top border + hover lift
-- Buttons: primary tier-tinted fill (`var(--tc-fg, var(--ink))`), hover via
-  `filter: brightness(0.88)` so it works for any tier color without six hardcoded
-  hover shades; secondary ghost 1px rule; `.pill` modifier (rounded-full, brand
-  violet) reserved for the home hero only
-- Pills: 9999px, tinted bg + matching fg
-- **Skill-path sidebar**: stage numbers are circular nodes — tier-colored outline
-  when upcoming, solid tier fill + check glyph when done, ring highlight when
-  current. Tier group headers are tier-colored too.
-- **Result table**: alternating row bands tinted to the current tier
-  (`var(--tc-bg)`), sticky header with a tier-colored bottom rule, tabular
-  figures, right-aligned numerics, `null` as muted italic, horizontal scroll
-  container. (Green-bar sprocket-margin decoration removed — see "Rejected"
-  above.)
+- Buttons: primary ink fill, hover via `filter: brightness(1.3)`; secondary
+  ghost 1px rule; `.pill` modifier (rounded-full) reserved for the home hero
+- Pills: 9999px, gray bg + ink fg
+- **Skill-path sidebar**: stage numbers are circular nodes — gray outline
+  when upcoming, solid ink fill + check glyph when done, ring highlight when
+  current
+- **Result table**: alternating row bands in `var(--inset)`, sticky header
+  with an ink bottom rule, tabular figures, right-aligned numerics, `null`
+  as muted italic, horizontal scroll container
 - SQL editor: inset panel, mono, line numbers, `Ctrl/Cmd+Enter` to run
 - Schema panel: table name, row count, columns with type badges and PK/FK markers
 - Error block: rust inset, raw Postgres message in mono, unedited
@@ -86,14 +79,14 @@ no score layered on top.
 - Sticky blurred topbar (now just the wordmark, nothing else)
 - Mobile <900px: sidebar becomes a horizontal chip rail again (fixed
   positioning and the toggle both switch off), panes stack
-- Home hero: soft two-tone radial gradient (brand + tier-1) behind the heading,
+- Home hero: single soft neutral-gray radial gradient behind the heading,
   filling what used to be dead whitespace on wide viewports
 
 ## Motion
 
 - Reveal: 12px rise + fade, 600ms cubic-bezier(0.16,1,0.3,1), 80ms stagger
 - Result rows band in on success (60ms stagger, capped)
-- Tier-card hover lift, `:focus-visible` ring tinted to current tier
+- Tier-card hover lift, `:focus-visible` ring in ink
 - Sidebar collapse/expand and content offset: 180ms width/margin transition
 - All motion disabled under `prefers-reduced-motion`
 

@@ -1,14 +1,12 @@
-/* SQLQuest — "Green Bar"
-   The result set is the hero. It is rendered as continuous-feed report paper, the way
-   query output physically looked for SQL's first two decades. Everything else is quiet. */
+/* SQLQuest — monochrome. Black, white and gray site-wide; the only color that
+   survives is functional feedback (pass = green, fail = red) because it
+   carries real meaning. Everything else — buttons, focus rings, the active
+   stage marker, result-table banding — is ink/gray. */
 
 :root {
   --paper: #FCFCFA;
   --surface: #FFFFFF;
   --inset: #F2F2EE;
-
-  --bar: #E6EFE2;
-  --bar-rule: #CBDCC4;
 
   --ink: #14181C;
   --ink-body: #333B43;
@@ -24,17 +22,6 @@
   --rust-bg: #F8EAE6;
   --indigo: #2F4C86;
   --indigo-bg: #E9EDF6;
-
-  --brand: #6D28D9;
-  --brand-bg: #F3EEFC;
-
-  /* Tier colors — cool to warm as stages get harder. */
-  --t1-fg: #059669; --t1-bg: #ECFDF5; --t1-border: #A7F3D0;
-  --t2-fg: #2563EB; --t2-bg: #EFF6FF; --t2-border: #BFDBFE;
-  --t3-fg: #7C3AED; --t3-bg: #F5F3FF; --t3-border: #DDD6FE;
-  --t4-fg: #D97706; --t4-bg: #FFFBEB; --t4-border: #FDE68A;
-  --t5-fg: #DB2777; --t5-bg: #FDF2F8; --t5-border: #FBCFE8;
-  --t6-fg: #DC2626; --t6-bg: #FEF2F2; --t6-border: #FECACA;
 
   --display: 'Book Antiqua', Palatino, 'Palatino Linotype', Georgia, serif;
   --sans: 'Book Antiqua', Palatino, 'Palatino Linotype', Georgia, serif;
@@ -77,7 +64,7 @@ a { color: inherit; }
 code, pre, .mono { font-family: var(--mono); }
 
 :focus-visible {
-  outline: 2px solid var(--tc-fg, var(--accent));
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
   border-radius: 3px;
 }
@@ -197,8 +184,8 @@ body.panel-hidden .sidebar-body { display: none; }
 .progress-fill {
   height: 100%;
   width: 0;
-  background: var(--tc-fg, var(--accent));
-  transition: width 500ms var(--ease), background 200ms var(--ease);
+  background: var(--ink);
+  transition: width 500ms var(--ease);
 }
 .progress-note {
   font-size: 12px;
@@ -212,15 +199,15 @@ body.panel-hidden .sidebar-body { display: none; }
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-weight: 700;
-  color: var(--tc-fg, var(--ink-faint));
+  color: var(--ink-faint);
   margin: 22px 0 8px;
   padding-bottom: 6px;
-  border-bottom: 1px solid var(--tc-border, var(--rule));
+  border-bottom: 1px solid var(--rule);
 }
 .tier-label:first-child { margin-top: 0; }
 
-/* Skill-path: each stage is a colored node on a line, filled solid + check
-   glyph once done, ringed when it's the one currently open. */
+/* Skill-path: each stage is a node on a line, filled solid + check glyph
+   once done, ringed when it's the one currently open. */
 .stage-link {
   display: flex;
   align-items: center;
@@ -238,7 +225,7 @@ body.panel-hidden .sidebar-body { display: none; }
   touch-action: manipulation;
 }
 .stage-link:hover { background: var(--inset); }
-.stage-link[aria-current="true"] { background: var(--tc-bg, var(--accent-bg)); color: var(--tc-fg, var(--accent)); font-weight: 700; }
+.stage-link[aria-current="true"] { background: var(--rule); color: var(--ink); font-weight: 700; }
 .stage-link .num {
   display: grid;
   place-items: center;
@@ -246,18 +233,18 @@ body.panel-hidden .sidebar-body { display: none; }
   height: 22px;
   border-radius: 50%;
   background: var(--surface);
-  border: 2px solid var(--tc-border, var(--rule-strong));
-  color: var(--tc-fg, var(--ink-faint));
+  border: 2px solid var(--rule-strong);
+  color: var(--ink-faint);
   font-family: var(--mono);
   font-size: 9.5px;
   font-weight: 600;
   flex: none;
   font-variant-numeric: tabular-nums;
 }
-.stage-link[aria-current="true"] .num { box-shadow: 0 0 0 3px var(--tc-bg, var(--accent-bg)); }
+.stage-link[aria-current="true"] .num { box-shadow: 0 0 0 3px var(--inset); }
 .stage-link.done .num {
-  background: var(--tc-fg, var(--accent));
-  border-color: var(--tc-fg, var(--accent));
+  background: var(--ink);
+  border-color: var(--ink);
   color: #fff;
   font-size: 11px;
 }
@@ -281,7 +268,7 @@ body.panel-hidden .main { margin-left: 52px; }
   text-transform: uppercase;
   letter-spacing: 0.09em;
   font-weight: 700;
-  color: var(--tc-fg, var(--accent));
+  color: var(--ink-muted);
   margin: 0 0 10px;
 }
 
@@ -415,7 +402,7 @@ body.panel-hidden .main { margin-left: 52px; }
   touch-action: manipulation;
 }
 .tab-btn:hover { color: var(--ink); }
-.tab-btn[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--tc-fg, var(--accent)); }
+.tab-btn[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
 
 .editor-wrap { position: relative; }
 .editor {
@@ -433,7 +420,7 @@ body.panel-hidden .main { margin-left: 52px; }
 }
 .editor:focus {
   outline: none;
-  box-shadow: inset 0 0 0 2px var(--tc-fg, var(--accent));
+  box-shadow: inset 0 0 0 2px var(--ink);
 }
 .editor::placeholder { color: var(--ink-faint); }
 
@@ -457,8 +444,8 @@ body.panel-hidden .main { margin-left: 52px; }
   white-space: nowrap;
   touch-action: manipulation;
 }
-.btn-primary { background: var(--tc-fg, var(--ink)); color: #fff; }
-.btn-primary:hover { filter: brightness(0.88); }
+.btn-primary { background: var(--ink); color: #fff; }
+.btn-primary:hover { filter: brightness(1.3); }
 .btn-primary:disabled { background: var(--ink-faint); filter: none; cursor: not-allowed; }
 .btn-ghost { background: var(--surface); border-color: var(--rule); color: var(--ink-body); }
 .btn-ghost:hover { border-color: var(--rule-strong); color: var(--ink); }
@@ -471,9 +458,8 @@ body.panel-hidden .main { margin-left: 52px; }
   font-size: 15px;
   font-weight: 600;
 }
-.btn-primary.pill { background: var(--brand); }
-.btn-ghost.pill { border-color: transparent; background: var(--brand-bg); color: var(--brand); }
-.btn-ghost.pill:hover { filter: brightness(0.96); }
+.btn-ghost.pill { border-color: transparent; background: var(--inset); color: var(--ink); }
+.btn-ghost.pill:hover { background: var(--rule); }
 
 .kbd-hint {
   margin-left: auto;
@@ -520,7 +506,7 @@ table.result th {
   top: 0;
   z-index: 1;
   background: var(--surface);
-  border-bottom: 2px solid var(--tc-fg, var(--ink));
+  border-bottom: 2px solid var(--ink);
   color: var(--ink);
   text-align: left;
   font-weight: 600;
@@ -535,9 +521,9 @@ table.result td {
   white-space: nowrap;
 }
 
-/* Alternating row bands tinted to whichever tier this stage belongs to. */
+/* Alternating row bands. */
 table.result tbody tr:nth-child(4n+1),
-table.result tbody tr:nth-child(4n+2) { background: var(--tc-bg, var(--bar)); }
+table.result tbody tr:nth-child(4n+2) { background: var(--inset); }
 
 table.result td.num { text-align: right; }
 table.result td.null { color: var(--ink-faint); font-style: italic; }
@@ -614,16 +600,6 @@ table.result td.null { color: var(--ink-faint); font-style: italic; }
 
 /* ---------- Home ---------- */
 
-/* Per-tier color context. Any descendant can read --tc-fg/--tc-bg once one of
-   these lands on it or an ancestor — reused by tier cards, the stat chips, and
-   (phase 2) the sidebar stage list. */
-.t1 { --tc-fg: var(--t1-fg); --tc-bg: var(--t1-bg); --tc-border: var(--t1-border); }
-.t2 { --tc-fg: var(--t2-fg); --tc-bg: var(--t2-bg); --tc-border: var(--t2-border); }
-.t3 { --tc-fg: var(--t3-fg); --tc-bg: var(--t3-bg); --tc-border: var(--t3-border); }
-.t4 { --tc-fg: var(--t4-fg); --tc-bg: var(--t4-bg); --tc-border: var(--t4-border); }
-.t5 { --tc-fg: var(--t5-fg); --tc-bg: var(--t5-bg); --tc-border: var(--t5-border); }
-.t6 { --tc-fg: var(--t6-fg); --tc-bg: var(--t6-bg); --tc-border: var(--t6-border); }
-
 .hero { position: relative; max-width: 780px; padding: 40px 0 16px; isolation: isolate; overflow: hidden; }
 .hero::before, .hero::after {
   content: '';
@@ -635,12 +611,7 @@ table.result td.null { color: var(--ink-faint); font-style: italic; }
 .hero::before {
   top: -80px; right: -160px;
   width: 440px; height: 440px;
-  background: radial-gradient(circle, var(--brand-bg) 0%, transparent 70%);
-}
-.hero::after {
-  top: 160px; right: -60px;
-  width: 240px; height: 240px;
-  background: radial-gradient(circle, var(--t1-bg) 0%, transparent 70%);
+  background: radial-gradient(circle, var(--inset) 0%, transparent 70%);
 }
 
 .hero-badge {
@@ -651,13 +622,13 @@ table.result td.null { color: var(--ink-faint); font-style: italic; }
   font-size: 12.5px;
   font-weight: 800;
   letter-spacing: 0.01em;
-  color: var(--brand);
-  background: var(--brand-bg);
+  color: var(--ink-muted);
+  background: var(--inset);
   border-radius: 9999px;
   padding: 6px 14px 6px 12px;
   margin: 0 0 20px;
 }
-.hero-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--brand); flex: none; }
+.hero-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-muted); flex: none; }
 
 .hero h1 {
   font-size: clamp(36px, 5.6vw, 56px);
@@ -692,8 +663,8 @@ table.result td.null { color: var(--ink-faint); font-style: italic; }
   height: 36px;
   border-radius: 10px;
   flex: none;
-  background: var(--tc-bg, var(--inset));
-  color: var(--tc-fg, var(--ink-faint));
+  background: var(--inset);
+  color: var(--ink-faint);
 }
 .fact dt {
   font-size: 10.5px;
@@ -719,7 +690,7 @@ table.result td.null { color: var(--ink-faint); font-style: italic; }
 }
 .tier-card {
   border: 1px solid var(--rule);
-  border-top: 4px solid var(--tc-fg, var(--rule-strong));
+  border-top: 4px solid var(--rule-strong);
   border-radius: 16px;
   background: var(--surface);
   padding: 20px 20px 18px;
@@ -734,8 +705,8 @@ table.result td.null { color: var(--ink-faint); font-style: italic; }
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: var(--tc-bg, var(--inset));
-  color: var(--tc-fg, var(--ink-faint));
+  background: var(--inset);
+  color: var(--ink-faint);
   font-family: var(--display);
   font-weight: 600;
   font-size: 11.5px;
@@ -850,7 +821,7 @@ body.panel-hidden .footer-inner { margin-left: 52px; max-width: calc(var(--conta
   .tier-label { display: none; }
   .stage-link {
     flex: none;
-    border: 1px solid var(--tc-border, var(--rule));
+    border: 1px solid var(--rule);
     border-radius: 9999px;
     padding: 5px 12px;
     white-space: nowrap;
