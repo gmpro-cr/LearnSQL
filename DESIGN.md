@@ -68,17 +68,22 @@ no score layered on top.
 
 ## Layout
 
+- **No topbar** (removed 2026-08-06). Sidebar starts at `top: 0` and is
+  `100vh` tall — was previously offset by a `--topbar-h` that no longer
+  exists.
 - Sidebar is `position: fixed` at the extreme left of the viewport (264px,
   52px collapsed) — not a grid column inside a centered shell. `.main` and
   the footer offset by the sidebar's width instead.
-- The show/hide toggle lives on the sidebar itself, not the topbar. Sidebar
-  splits into an always-visible slim shell (holds the toggle) + a
-  `.sidebar-body` that collapses — so hiding never removes the only way to
-  show it again.
+- The show/hide toggle lives on the sidebar itself, in a `.sidebar-top` row
+  alongside `#home-link` — with no topbar, that's the only "go home"
+  affordance left, so it has to survive collapse (hidden only in the
+  collapsed 52px rail state, since there's no room for the text there) and
+  survive on mobile (always visible — there's no other way back to the
+  course-overview page once you've left it). The site name itself moved into
+  `.hero-wordmark`, the first thing inside the home page's hero section.
 - Prose column 720px; exercise area full width, editor | results split
-- Sticky blurred topbar (now just the wordmark, nothing else)
 - Mobile <900px: sidebar becomes a horizontal chip rail again (fixed
-  positioning and the toggle both switch off), panes stack
+  positioning and the collapse toggle both switch off), panes stack
 - Home hero: single soft neutral-gray radial gradient behind the heading,
   filling what used to be dead whitespace on wide viewports
 

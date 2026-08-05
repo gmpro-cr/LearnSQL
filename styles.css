@@ -31,7 +31,6 @@
   --shadow: 0 1px 2px rgba(20, 24, 28, 0.03);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 
-  --topbar-h: 56px;
   --container: 1360px;
 }
 
@@ -92,35 +91,25 @@ code, pre, .mono { font-family: var(--mono); }
   border: 0;
 }
 
-/* ---------- Topbar ---------- */
+/* ---------- Sidebar top (toggle + home link) ---------- */
+/* No topbar anymore — this is the only "go home" affordance left, so it
+   needs to survive on every page, including the collapsed sidebar rail. */
 
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  height: var(--topbar-h);
-  background: rgba(252, 252, 250, 0.85);
-  backdrop-filter: saturate(1.6) blur(10px);
-  border-bottom: 1px solid var(--rule);
-}
-
-.topbar-inner {
-  max-width: var(--container);
-  height: 100%;
-  margin: 0 auto;
-  padding: 0 24px;
+.sidebar-top {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 10px;
+  margin-bottom: 18px;
 }
 
 .wordmark {
   font-family: var(--display);
   font-weight: 800;
-  font-size: 19px;
-  letter-spacing: -0.04em;
+  font-size: 17px;
+  letter-spacing: -0.03em;
   color: var(--ink);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .panel-toggle {
@@ -136,6 +125,7 @@ code, pre, .mono { font-family: var(--mono); }
   flex: none;
 }
 .panel-toggle:hover { color: var(--ink); border-color: var(--rule-strong); }
+body.panel-hidden .sidebar-top .wordmark { display: none; }
 
 /* ---------- Shell ---------- */
 
@@ -151,9 +141,9 @@ code, pre, .mono { font-family: var(--mono); }
 .sidebar {
   position: fixed;
   left: 0;
-  top: var(--topbar-h);
+  top: 0;
   width: 264px;
-  height: calc(100vh - var(--topbar-h));
+  height: 100vh;
   overflow-y: auto;
   padding: 20px 24px 40px;
   border-right: 1px solid var(--rule);
@@ -163,8 +153,6 @@ code, pre, .mono { font-family: var(--mono); }
 }
 body.panel-hidden .sidebar { width: 52px; padding: 20px 11px; }
 body.panel-hidden .sidebar-body { display: none; }
-
-.sidebar .panel-toggle { margin-bottom: 18px; }
 
 .sidebar-heading {
   font-size: 11px;
@@ -612,6 +600,15 @@ table.result td.null { color: var(--ink-faint); font-style: italic; }
   top: -80px; right: -160px;
   width: 440px; height: 440px;
   background: radial-gradient(circle, var(--inset) 0%, transparent 70%);
+}
+
+.hero-wordmark {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  margin: 0 0 22px;
 }
 
 .hero-badge {

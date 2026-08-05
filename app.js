@@ -371,6 +371,7 @@ function renderHome() {
 
   main.innerHTML = `
     <div class="hero">
+      <p class="hero-wordmark">SQLQuest</p>
       <p class="hero-badge"><span class="dot"></span>Interactive course</p>
       <h1>Learn SQL by querying a real database.</h1>
       <p>A full PostgreSQL 18 runs inside this browser tab. Every idea in the course is something you type, run, and see rows come back from — from your first <code>SELECT</code> to window frames, query plans and row-level security.</p>
