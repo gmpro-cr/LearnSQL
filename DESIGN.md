@@ -74,18 +74,50 @@ no score layered on top.
 - Sidebar is `position: fixed` at the extreme left of the viewport (264px,
   52px collapsed) — not a grid column inside a centered shell. `.main` and
   the footer offset by the sidebar's width instead.
-- The show/hide toggle lives on the sidebar itself, in a `.sidebar-top` row
-  alongside `#home-link` — with no topbar, that's the only "go home"
-  affordance left, so it has to survive collapse (hidden only in the
-  collapsed 52px rail state, since there's no room for the text there) and
-  survive on mobile (always visible — there's no other way back to the
-  course-overview page once you've left it). The site name itself moved into
-  `.hero-wordmark`, the first thing inside the home page's hero section.
+- The show/hide toggle (2026-08-08: moved off `.sidebar-top`) is now its own
+  circular edge-tab, `position: absolute` directly on `.sidebar`, half on/
+  half off the sidebar's right border — the common "collapse this panel"
+  affordance. A chevron flips direction via the inner `<svg>` (left when
+  expanded, right when collapsed) rather than rotating the button itself,
+  since the button already carries its own `translateY(-50%)` for vertical
+  centering. `#home-link` stays alone in `.sidebar-top`, still the only
+  "go home" affordance now that there's no topbar, so it still has to
+  survive collapse and mobile the same way described below.
+- `.sidebar` is a column flexbox (`.sidebar-top` fixed height, `.sidebar-body`
+  `flex:1; overflow-y:auto`) rather than one scrolling box. This matters
+  because `.panel-toggle` is positioned absolute against `.sidebar` itself —
+  if the whole sidebar scrolled as a unit, scrolling a long stage list would
+  carry the toggle off-screen with it. Only `.sidebar-body` (the stage list)
+  scrolls; the toggle and the home-link stay pinned regardless of scroll
+  position.
 - Prose column 720px; exercise area full width, editor | results split
-- Mobile <900px: sidebar becomes a horizontal chip rail again (fixed
-  positioning and the collapse toggle both switch off), panes stack
+- Mobile <900px (2026-08-08: replaces the horizontal pill rail): sidebar
+  collapses to a static compact header bar (wordmark + toggle), and the
+  toggle becomes a full-viewport drawer control instead of a show/hide
+  switch — `body.mobile-nav-open` turns `.sidebar` into a fixed, full-screen
+  flex column with the complete vertical stage list (identical structure to
+  desktop, not a cut-down rail). Tapping a stage or the home-link closes the
+  drawer via a matching `window.matchMedia('(max-width: 900px)')` branch in
+  the same click handler that drives the desktop collapse — the two
+  behaviors share one button but opposite ARIA polarity (`panel-hidden`
+  true means content hidden; `mobile-nav-open` true means content shown),
+  so the handler branches on breakpoint rather than toggling one class both
+  ways.
 - Home hero: single soft neutral-gray radial gradient behind the heading,
   filling what used to be dead whitespace on wide viewports
+- Home page content (2026-08-08) lives in its own `.home` wrapper,
+  `max-width: 920px; margin: 0 auto`, separate from `.main`'s own (wider)
+  box — `.main` is sized for the exercise page's editor|results split, and
+  letting hero/facts/tier-grid stretch to that same width made the grids
+  read as stretched while the hero above them (capped narrower) looked
+  inconsistent, and dumped all the leftover space on wide viewports onto
+  the right edge as dead space instead of centering it. Stage/exercise
+  pages are untouched by this — only the home page got its own column.
+- Home page course-complete state (2026-08-08): when
+  `doneCount() === totalExercises()`, the hero swaps its badge/heading/copy/
+  button for a distinct completed state (pass-green badge, "You have
+  completed SQLQuest.", "Review stage 01") instead of silently reusing the
+  generic in-progress "Continue" copy with nowhere further to go.
 
 ## Motion
 

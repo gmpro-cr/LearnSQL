@@ -148,7 +148,10 @@ function renderSidebar(currentStageId) {
       <span>${escapeHtml(stage.title)}</span>
       ${complete ? '<span class="sr-only">Complete</span>' : ''}
     `;
-    btn.addEventListener('click', () => navigate(`#/stage/${stage.id}`));
+    btn.addEventListener('click', () => {
+      navigate(`#/stage/${stage.id}`);
+      if (isMobileNav()) closeMobileNav();
+    });
     nav.appendChild(btn);
   });
 
@@ -368,36 +371,42 @@ function renderHome() {
   const main = el('main');
   const total = totalExercises();
   const tiers = TIER_ORDER;
+  const done = doneCount();
+  const complete = total > 0 && done === total;
 
   main.innerHTML = `
-    <div class="hero">
-      <p class="hero-wordmark">SQLQuest</p>
-      <p class="hero-badge"><span class="dot"></span>Interactive course</p>
-      <h1>Learn SQL by querying a real database.</h1>
-      <p>A full PostgreSQL 18 runs inside this browser tab. Every idea in the course is something you type, run, and see rows come back from — from your first <code>SELECT</code> to window frames, query plans and row-level security.</p>
-      <div class="hero-actions">
-        <button class="btn btn-primary pill" id="start-btn">${doneCount() ? 'Continue' : 'Start with stage 01'}</button>
-        <button class="btn btn-ghost pill" id="warm-btn">Start the database now</button>
+    <div class="home">
+      <div class="hero">
+        <p class="hero-wordmark">SQLQuest</p>
+        <p class="hero-badge${complete ? ' complete' : ''}"><span class="dot"></span>${complete ? 'Course complete' : 'Interactive course'}</p>
+        <h1>${complete ? 'You have completed SQLQuest.' : 'Learn SQL by querying a real database.'}</h1>
+        <p>${complete
+          ? `All ${STAGES.length} stages and ${total} exercises, each checked against a real running Postgres. Revisit any stage below to review, or jump back in from the start.`
+          : `A full PostgreSQL 18 runs inside this browser tab. Every idea in the course is something you type, run, and see rows come back from — from your first <code>SELECT</code> to window frames, query plans and row-level security.`}</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary pill" id="start-btn">${complete ? 'Review stage 01' : (done ? 'Continue' : 'Start with stage 01')}</button>
+          <button class="btn btn-ghost pill" id="warm-btn">Start the database now</button>
+        </div>
       </div>
-    </div>
 
-    <dl class="facts">
-      <div class="fact"><div class="fact-icon">${ICONS.stages}</div><div><dt>Stages</dt><dd>${STAGES.length}</dd></div></div>
-      <div class="fact"><div class="fact-icon">${ICONS.exercises}</div><div><dt>Exercises</dt><dd>${total}</dd></div></div>
-      <div class="fact"><div class="fact-icon">${ICONS.engine}</div><div><dt>Engine</dt><dd>Postgres 18</dd></div></div>
-      <div class="fact"><div class="fact-icon">${ICONS.noAccount}</div><div><dt>Account needed</dt><dd>None</dd></div></div>
-    </dl>
+      <dl class="facts">
+        <div class="fact"><div class="fact-icon">${ICONS.stages}</div><div><dt>Stages</dt><dd>${STAGES.length}</dd></div></div>
+        <div class="fact"><div class="fact-icon">${ICONS.exercises}</div><div><dt>Exercises</dt><dd>${total}</dd></div></div>
+        <div class="fact"><div class="fact-icon">${ICONS.engine}</div><div><dt>Engine</dt><dd>Postgres 18</dd></div></div>
+        <div class="fact"><div class="fact-icon">${ICONS.noAccount}</div><div><dt>Account needed</dt><dd>None</dd></div></div>
+      </dl>
 
-    <div class="prose"><h2>What you will cover</h2></div>
-    <div class="tier-grid">
-      ${tiers.map((tier, i) => {
-        const stages = STAGES.filter((s) => s.tier === tier);
-        return `<div class="tier-card">
-          <span class="tier-badge">${ROMAN[i] || i + 1}</span>
-          <h3>${escapeHtml(tier)}</h3>
-          <p>${stages.map((s) => escapeHtml(s.title)).join(' · ')}</p>
-        </div>`;
-      }).join('')}
+      <div class="prose"><h2>What you will cover</h2></div>
+      <div class="tier-grid">
+        ${tiers.map((tier, i) => {
+          const stages = STAGES.filter((s) => s.tier === tier);
+          return `<div class="tier-card">
+            <span class="tier-badge">${ROMAN[i] || i + 1}</span>
+            <h3>${escapeHtml(tier)}</h3>
+            <p>${stages.map((s) => escapeHtml(s.title)).join(' · ')}</p>
+          </div>`;
+        }).join('')}
+      </div>
     </div>
   `;
 
@@ -477,13 +486,30 @@ window.addEventListener('hashchange', route);
 el('home-link').addEventListener('click', (e) => {
   e.preventDefault();
   navigate('#/');
+  if (isMobileNav()) closeMobileNav();
 });
 
+const isMobileNav = () => window.matchMedia('(max-width: 900px)').matches;
+
+function closeMobileNav() {
+  document.body.classList.remove('mobile-nav-open');
+  el('panel-toggle').setAttribute('aria-expanded', 'false');
+  el('panel-toggle').setAttribute('aria-label', 'Open stage menu');
+  el('panel-toggle').title = 'Open stage menu';
+}
+
 el('panel-toggle').addEventListener('click', () => {
-  const hidden = document.body.classList.toggle('panel-hidden');
-  el('panel-toggle').setAttribute('aria-expanded', String(!hidden));
-  el('panel-toggle').title = hidden ? 'Show side panel' : 'Hide side panel';
-  el('panel-toggle').setAttribute('aria-label', hidden ? 'Show side panel' : 'Hide side panel');
+  if (isMobileNav()) {
+    const open = document.body.classList.toggle('mobile-nav-open');
+    el('panel-toggle').setAttribute('aria-expanded', String(open));
+    el('panel-toggle').setAttribute('aria-label', open ? 'Close stage menu' : 'Open stage menu');
+    el('panel-toggle').title = open ? 'Close stage menu' : 'Open stage menu';
+  } else {
+    const hidden = document.body.classList.toggle('panel-hidden');
+    el('panel-toggle').setAttribute('aria-expanded', String(!hidden));
+    el('panel-toggle').title = hidden ? 'Show side panel' : 'Hide side panel';
+    el('panel-toggle').setAttribute('aria-label', hidden ? 'Show side panel' : 'Hide side panel');
+  }
 });
 
 document.addEventListener('keydown', (e) => {

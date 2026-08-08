@@ -98,7 +98,7 @@ code, pre, .mono { font-family: var(--mono); }
 .sidebar-top {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex: none;
   margin-bottom: 18px;
 }
 
@@ -111,21 +111,31 @@ code, pre, .mono { font-family: var(--mono); }
   text-decoration: none;
   white-space: nowrap;
 }
+body.panel-hidden .sidebar-top .wordmark { display: none; }
 
+/* An edge tab, not an inline button — sits half on/half off the sidebar's
+   right border, the standard "collapse this panel" affordance. Arrow flips
+   direction via the inner svg so the button itself never has to re-center. */
 .panel-toggle {
+  position: absolute;
+  top: 50%;
+  right: -14px;
+  transform: translateY(-50%);
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
   border: 1px solid var(--rule);
-  border-radius: 6px;
   background: var(--surface);
   color: var(--ink-muted);
   cursor: pointer;
-  flex: none;
+  box-shadow: var(--shadow);
+  z-index: 31;
 }
 .panel-toggle:hover { color: var(--ink); border-color: var(--rule-strong); }
-body.panel-hidden .sidebar-top .wordmark { display: none; }
+.panel-toggle svg { transition: transform 180ms var(--ease); }
+body.panel-hidden .panel-toggle svg { transform: rotate(180deg); }
 
 /* ---------- Shell ---------- */
 
@@ -144,7 +154,8 @@ body.panel-hidden .sidebar-top .wordmark { display: none; }
   top: 0;
   width: 264px;
   height: 100vh;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
   padding: 20px 24px 40px;
   border-right: 1px solid var(--rule);
   background: var(--paper);
@@ -153,6 +164,12 @@ body.panel-hidden .sidebar-top .wordmark { display: none; }
 }
 body.panel-hidden .sidebar { width: 52px; padding: 20px 11px; }
 body.panel-hidden .sidebar-body { display: none; }
+
+/* Only the stage list scrolls — .panel-toggle is positioned absolute
+   against .sidebar itself, so if .sidebar scrolled as one box the toggle
+   would scroll out of view along with a long stage list instead of
+   staying pinned to the vertical center of the viewport-height rail. */
+.sidebar-body { flex: 1; min-height: 0; overflow-y: auto; }
 
 .sidebar-heading {
   font-size: 11px;
@@ -588,7 +605,13 @@ table.result td.null { color: var(--ink-faint); font-style: italic; }
 
 /* ---------- Home ---------- */
 
-.hero { position: relative; max-width: 780px; padding: 40px 0 16px; isolation: isolate; overflow: hidden; }
+/* .main's own box can be much wider than any single page needs (it's sized
+   for the editor|results split on exercise pages). The home page has no
+   such split, so it gets its own narrower, centered column instead of
+   stretching hero/facts/tier-grid to fill .main's full width. */
+.home { max-width: 920px; margin: 0 auto; }
+
+.hero { position: relative; max-width: 640px; padding: 40px 0 16px; isolation: isolate; overflow: hidden; }
 .hero::before, .hero::after {
   content: '';
   position: absolute;
@@ -626,6 +649,8 @@ table.result td.null { color: var(--ink-faint); font-style: italic; }
   margin: 0 0 20px;
 }
 .hero-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-muted); flex: none; }
+.hero-badge.complete { color: var(--accent); background: var(--accent-bg); }
+.hero-badge.complete .dot { background: var(--accent); }
 
 .hero h1 {
   font-size: clamp(36px, 5.6vw, 56px);
@@ -794,35 +819,71 @@ body.panel-hidden .footer-inner { margin-left: 52px; max-width: calc(var(--conta
 
 @media (max-width: 900px) {
   .shell { padding: 0 18px; }
+
+  /* Desktop's fixed-sidebar/collapse-to-rail model doesn't apply here — the
+     sidebar is a compact static header bar by default (wordmark + menu
+     toggle), and the whole stage list lives behind that toggle as a
+     full-screen drawer (body.mobile-nav-open), not an always-visible
+     horizontal rail. A rail could only ever show 1-2 of 34 stages at once
+     with no indication there was more to scroll to. */
   .sidebar {
     position: static;
     width: auto;
     height: auto;
     max-height: none;
     overflow: visible;
-    padding: 20px 0 12px;
+    padding: 14px 0;
     border-right: 0;
     border-bottom: 1px solid var(--rule);
   }
-  body.panel-hidden .sidebar { width: auto; padding: 20px 0 12px; }
-  .sidebar .panel-toggle { display: none; }
-  .sidebar-body { display: block; }
-  body.panel-hidden .sidebar-body { display: block; }
-  .stage-list {
+  body.panel-hidden .sidebar { width: auto; padding: 14px 0; }
+
+  .sidebar-top { margin-bottom: 0; }
+  .panel-toggle {
+    position: static;
+    transform: none;
+    box-shadow: none;
+    margin-left: auto;
+  }
+  .panel-toggle svg { transform: rotate(-90deg); }
+  body.mobile-nav-open .panel-toggle svg { transform: rotate(90deg); }
+
+  .sidebar-body { display: none; }
+
+  body.mobile-nav-open .sidebar {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
     display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding-bottom: 6px;
-    scrollbar-width: thin;
+    flex-direction: column;
+    padding: 14px 18px 0;
+    border-bottom: 0;
+    background: var(--paper);
   }
-  .tier-label { display: none; }
-  .stage-link {
+  body.mobile-nav-open .sidebar-top {
     flex: none;
-    border: 1px solid var(--rule);
-    border-radius: 9999px;
-    padding: 5px 12px;
-    white-space: nowrap;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--rule);
   }
+  body.mobile-nav-open .sidebar-body {
+    display: block;
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 0 24px;
+  }
+
+  /* Full vertical list inside the drawer — same shape as desktop, not the
+     (removed) horizontal pill rail. */
+  .stage-list { display: block; }
+  .tier-label { display: block; }
+  .stage-link {
+    border: 0;
+    border-radius: 8px;
+    padding: 9px 8px;
+    white-space: normal;
+    width: 100%;
+  }
+
   .main, body.panel-hidden .main { margin-left: 0; max-width: none; }
   .footer-inner, body.panel-hidden .footer-inner { margin-left: 0; max-width: var(--container); }
   .exercise-body { grid-template-columns: minmax(0, 1fr); }
