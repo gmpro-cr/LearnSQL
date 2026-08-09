@@ -254,13 +254,23 @@ body.panel-hidden .sidebar-body { display: none; }
   font-size: 11px;
 }
 
+/* No max-width here on purpose — .main fills the whole remaining
+   viewport after the sidebar offset, then centers its content within
+   that (align-items:center) rather than capping the box itself and
+   leaving it flush against the sidebar. A capped-and-left-hugging .main
+   dumped all the leftover space on wide screens onto the right edge as
+   dead space; each child below still keeps its own width cap, it's just
+   centered instead of left-aligned now. */
 .main {
   margin-left: 264px;
-  max-width: calc(var(--container) - 264px);
   padding: 36px 24px 80px;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   transition: margin-left 180ms var(--ease);
 }
+.main > * { width: 100%; }
 body.panel-hidden .main { margin-left: 52px; }
 .main:focus { outline: none; }
 
@@ -361,6 +371,10 @@ body.panel-hidden .main { margin-left: 52px; }
   gap: 10px;
 }
 .exercise-head p { margin: 0; font-size: 14.5px; color: var(--ink-muted); }
+
+/* Wider than .prose on purpose — the editor|results split needs more
+   horizontal room than a line of reading text does. */
+#exercise-slot { max-width: 1040px; }
 
 .exercise-body {
   display: grid;

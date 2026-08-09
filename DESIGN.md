@@ -90,7 +90,16 @@ no score layered on top.
   carry the toggle off-screen with it. Only `.sidebar-body` (the stage list)
   scrolls; the toggle and the home-link stay pinned regardless of scroll
   position.
-- Prose column 720px; exercise area full width, editor | results split
+- `.main` (2026-08-09) has no width cap of its own and is a flex column
+  with `align-items: center` — it fills the entire remaining viewport
+  after the sidebar offset and centers whatever's inside it, rather than
+  capping its own box and leaving that box flush against the sidebar
+  (which dumped all the leftover space on wide screens onto the right
+  edge as dead space, the same bug already fixed on the home page one day
+  earlier). Each child keeps its own width so nothing else changes size:
+  `.prose` 720px (reading-line-length, unchanged), `#exercise-slot`
+  1040px (wider on purpose — editor|results needs more room than prose
+  does), `.home` 920px. They're centered now instead of left-hugged.
 - Mobile <900px (2026-08-08: replaces the horizontal pill rail): sidebar
   collapses to a static compact header bar (wordmark + toggle), and the
   toggle becomes a full-viewport drawer control instead of a show/hide
@@ -106,13 +115,11 @@ no score layered on top.
 - Home hero: single soft neutral-gray radial gradient behind the heading,
   filling what used to be dead whitespace on wide viewports
 - Home page content (2026-08-08) lives in its own `.home` wrapper,
-  `max-width: 920px; margin: 0 auto`, separate from `.main`'s own (wider)
-  box — `.main` is sized for the exercise page's editor|results split, and
-  letting hero/facts/tier-grid stretch to that same width made the grids
-  read as stretched while the hero above them (capped narrower) looked
-  inconsistent, and dumped all the leftover space on wide viewports onto
-  the right edge as dead space instead of centering it. Stage/exercise
-  pages are untouched by this — only the home page got its own column.
+  `max-width: 920px; margin: 0 auto` — narrower than `.main`'s other
+  children so hero/facts/tier-grid share one column instead of the grids
+  stretching wider than the hero above them. Redundant with `.main`'s own
+  centering as of 2026-08-09 but kept — it's what makes `.home` narrower
+  than `#exercise-slot`'s 1040px in the first place.
 - Home page course-complete state (2026-08-08): when
   `doneCount() === totalExercises()`, the hero swaps its badge/heading/copy/
   button for a distinct completed state (pass-green badge, "You have
